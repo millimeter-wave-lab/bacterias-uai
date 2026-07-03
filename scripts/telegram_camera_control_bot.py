@@ -20,6 +20,8 @@ BOT_INFO_PATH = Path.home() / "Workspace" / "data" / "telegram" / "ip_bot_info.j
 CAMERA_API_BASE_URL = "http://127.0.0.1:8000"
 CAMERA_STREAM_PORT = 8000
 
+LED_API_BASE_URL = "http://127.0.0.1:8001"
+
 POLL_TIMEOUT_SECONDS = 25
 
 
@@ -181,13 +183,64 @@ ColourTemperature: {status.get("metadata_colour_temperature")}
 
 
 # ============================================================
+# LED API
+# ============================================================
+
+def call_led_status():
+    url = f"{LED_API_BASE_URL}/api/led/status"
+
+    try:
+        with urllib.request.urlopen(url, timeout=5) as response:
+            payload = response.read().decode()
+
+        return True, json.loads(payload)
+
+    except Exception as e:
+        return False, str(e)
+
+
+def call_led_command(command):
+    query = urllib.parse.urlencode({
+        "cmd": command
+    })
+
+    url = f"{LED_API_BASE_URL}/api/led/command?{query}"
+
+    try:
+        with urllib.request.urlopen(url, timeout=8) as response:
+            payload = response.read().decode()
+
+        return True, json.loads(payload)
+
+    except Exception as e:
+        return False, str(e)
+
+
+def format_led_status(status_payload):
+    status = status_payload.get("status", {})
+
+    return f"""
+Estado LED
+
+Disponible: {status.get("available")}
+Error: {status.get("error")}
+
+GPIO: {status.get("gpio")}
+Cantidad LEDs: {status.get("led_count")}
+
+Encendido: {status.get("enabled")}
+R: {status.get("r")}
+G: {status.get("g")}
+B: {status.get("b")}
+Brillo: {status.get("brightness")}
+""".strip()
+
+
+# ============================================================
 # NETWORK / ACCESS LINK
 # ============================================================
 
 def get_local_ipv4_addresses():
-    """
-    Obtiene las IPs locales IPv4 de la Raspberry Pi.
-    """
     ips = []
 
     try:
@@ -326,7 +379,13 @@ def help_text():
 Comandos disponibles
 
 /start
-  Registra este chat y entrega el link para acceder a la cámara.
+  Registra este chat.
+
+/camera
+  Entrega el link para acceder a la cámara.
+
+/camara
+  Entrega el link para acceder a la cámara.
 
 /help
   Muestra esta ayuda.
@@ -357,25 +416,52 @@ Comandos disponibles
   Configura FPS.
 
 /config b 0.1
-  Configura brillo.
+  Configura brillo de cámara.
 
 /config c 1.2
-  Configura contraste.
+  Configura contraste de cámara.
 
 /config s 1.1
-  Configura saturación.
+  Configura saturación de cámara.
 
 /config sharpness 1.5
-  Configura nitidez.
+  Configura nitidez de cámara.
+
+Comandos LED
+
+/led on
+  Enciende el anillo LED.
+
+/led off
+  Apaga el anillo LED.
+
+/led status
+  Muestra el estado del anillo LED.
+
+/led rgb 255 120 0
+  Configura el color RGB completo.
+
+/led r 255
+  Configura la intensidad del canal rojo.
+
+/led g 120
+  Configura la intensidad del canal verde.
+
+/led b 80
+  Configura la intensidad del canal azul.
+
+/led brightness 0.5
+  Configura el brillo global entre 0.0 y 1.0.
+
+/led brillo 0.5
+  Equivalente a /led brightness 0.5.
+
+/led intensidad 0.5
+  Equivalente a /led brightness 0.5.
 """.strip()
 
 
 def normalize_command(text):
-    """
-    Permite comandos con o sin @NombreDelBot.
-    Ejemplo:
-    /config@MiBot e 1000 -> /config e 1000
-    """
     parts = text.strip().split()
 
     if not parts:
@@ -391,12 +477,75 @@ def normalize_command(text):
     return " ".join(parts)
 
 
-def handle_text_command(token, chat_id, text):
+def handle_led_command(token, chat_id, text):
+    text = normalize_command(text)
+
+    if text in ["/ledstatus", "ledstatus", "/led_status", "led_status"]:
+        led_command = "status"
+
+    elif text in ["/led", "led"]:
+        telegram_send_message(
+            token,
+            chat_id,
+            "Uso: /led <comando>\n\nEjemplos:\n/led on\n/led off\n/led rgb 255 120 0\n/led brightness 0.5\n/led status"
+        )
+        return
+
+    elif text.startswith("/led "):
+        led_command = text.replace("/led ", "", 1)
+
+    elif text.startswith("led "):
+        led_command = text.replace("led ", "", 1)
+
+    else:
+        return False
+
+    if led_command in ["status", "estado"]:
+        ok, result = call_led_status()
+
+        if not ok:
+            telegram_send_message(
+                token,
+                chat_id,
+                f"No pude consultar el anillo LED.\n\nError: {result}"
+            )
+            return True
+
+        telegram_send_message(token, chat_id, format_led_status(result))
+        return True
+
+    ok, result = call_led_command(led_command)
+
+    if not ok:
+        telegram_send_message(
+            token,
+            chat_id,
+            f"No pude enviar el comando al anillo LED.\n\nComando: {led_command}\nError: {result}"
+        )
+        return True
+
+    if result.get("ok"):
+        telegram_send_message(
+            token,
+            chat_id,
+            f"OK LED\n\nComando aplicado:\n{led_command}\n\n{result.get('message')}"
+        )
+    else:
+        telegram_send_message(
+            token,
+            chat_id,
+            f"ERROR LED\n\nComando:\n{led_command}\n\n{result.get('message')}"
+        )
+
+    return True
+
+
+def handle_camera_command(token, chat_id, text):
     text = normalize_command(text)
 
     if text in ["/help", "help"]:
         telegram_send_message(token, chat_id, help_text())
-        return
+        return True
 
     if text in ["/status", "status"]:
         ok, result = call_camera_status()
@@ -407,10 +556,10 @@ def handle_text_command(token, chat_id, text):
                 chat_id,
                 f"No pude consultar la cámara. ¿Está corriendo camera_http_stream.py?\n\nError: {result}"
             )
-            return
+            return True
 
         telegram_send_message(token, chat_id, format_camera_status(result))
-        return
+        return True
 
     if text in ["/auto", "auto"]:
         camera_command = "auto"
@@ -428,12 +577,7 @@ def handle_text_command(token, chat_id, text):
         camera_command = text
 
     else:
-        telegram_send_message(
-            token,
-            chat_id,
-            "Comando no reconocido. Usa /help para ver comandos disponibles."
-        )
-        return
+        return False
 
     ok, result = call_camera_command(camera_command)
 
@@ -443,20 +587,40 @@ def handle_text_command(token, chat_id, text):
             chat_id,
             f"No pude enviar el comando a la cámara.\n\nComando: {camera_command}\nError: {result}"
         )
-        return
+        return True
 
     if result.get("ok"):
         telegram_send_message(
             token,
             chat_id,
-            f"OK\n\nComando aplicado:\n{camera_command}\n\n{result.get('message')}"
+            f"OK CÁMARA\n\nComando aplicado:\n{camera_command}\n\n{result.get('message')}"
         )
     else:
         telegram_send_message(
             token,
             chat_id,
-            f"ERROR\n\nComando:\n{camera_command}\n\n{result.get('message')}"
+            f"ERROR CÁMARA\n\nComando:\n{camera_command}\n\n{result.get('message')}"
         )
+
+    return True
+
+
+def handle_text_command(token, chat_id, text):
+    text = normalize_command(text)
+
+    # Primero comandos LED
+    if handle_led_command(token, chat_id, text):
+        return
+
+    # Luego comandos de cámara
+    if handle_camera_command(token, chat_id, text):
+        return
+
+    telegram_send_message(
+        token,
+        chat_id,
+        "Comando no reconocido. Usa /help para ver comandos disponibles."
+    )
 
 
 # ============================================================
@@ -464,7 +628,7 @@ def handle_text_command(token, chat_id, text):
 # ============================================================
 
 def main():
-    print("[INFO] Iniciando Telegram Camera Control Bot...")
+    print("[INFO] Iniciando Telegram Camera + LED Control Bot...")
 
     while True:
         try:
@@ -505,22 +669,46 @@ def main():
                     continue
 
                 chat_id = str(chat.get("id"))
+                normalized_text = normalize_command(text)
 
                 # ------------------------------------------------------------
-                # /start: registra chat y envía link de acceso, no comandos
+                # /start: registra el chat, pero no entrega link de cámara
                 # ------------------------------------------------------------
-                if text.startswith("/start"):
+                if normalized_text.startswith("/start"):
+                    chat_id, is_new = register_chat(data, chat)
+                    save_bot_info(data)
+
+                    if is_new:
+                        response = (
+                            "Este chat quedó registrado correctamente.\n\n"
+                            "Para acceder a la cámara, envía:\n"
+                            "/camera\n"
+                            "o\n"
+                            "/camara\n\n"
+                            "Para ver comandos de cámara y LED, envía /help."
+                        )
+                    else:
+                        response = (
+                            "Este chat ya estaba registrado.\n\n"
+                            "Para acceder a la cámara, envía:\n"
+                            "/camera\n"
+                            "o\n"
+                            "/camara\n\n"
+                            "Para ver comandos de cámara y LED, envía /help."
+                        )
+
+                    telegram_send_message(token, chat_id, response)
+                    continue
+
+                # ------------------------------------------------------------
+                # /camera o /camara: registra si hace falta y entrega link
+                # ------------------------------------------------------------
+                if normalized_text in ["/camera", "/camara", "camera", "camara"]:
                     chat_id, is_new = register_chat(data, chat)
                     save_bot_info(data)
 
                     access_message = build_rpi_access_message(is_new)
-
-                    telegram_send_message(
-                        token,
-                        chat_id,
-                        access_message
-                    )
-
+                    telegram_send_message(token, chat_id, access_message)
                     continue
 
                 registered_chat_ids = set(str(x) for x in data.get("chat_ids", []))

@@ -8,14 +8,15 @@ set -e
 #
 # Crea y habilita:
 #   - camera-http-stream.service
+#   - led-control-server.service
 #   - telegram-camera-control.service
 #   - telegram-send-network-boot.service
 #
 # Desactiva:
 #   - telegram-register-chats.service
 #
-# Ejecutar desde la raíz del repo:
-#   sudo bash install/create_bacterias_services.sh
+# Ejecutar desde la raíz del repo o desde configs/:
+#   sudo bash configs/create_services.sh
 #
 # ============================================================
 
@@ -25,6 +26,7 @@ set -e
 # ============================================================
 
 CAMERA_SERVICE="camera-http-stream.service"
+LED_CONTROL_SERVICE="led-control-server.service"
 TELEGRAM_CONTROL_SERVICE="telegram-camera-control.service"
 TELEGRAM_SEND_BOOT_SERVICE="telegram-send-network-boot.service"
 
@@ -34,6 +36,11 @@ CAMERA_PORT=8000
 CAMERA_WIDTH=640
 CAMERA_HEIGHT=480
 CAMERA_FPS=10
+
+LED_PORT=8001
+LED_GPIO=17
+LED_COUNT=16
+LED_BRIGHTNESS=0.5
 
 MAX_WAIT_INTERNET_SECONDS=300
 INTERNET_RETRY_SECONDS=10
@@ -51,7 +58,7 @@ if [ "$TARGET_USER" = "root" ]; then
     echo "[ERROR] Ejecuta este script con sudo desde tu usuario normal."
     echo ""
     echo "Ejemplo:"
-    echo "  sudo bash install/create_bacterias_services.sh"
+    echo "  sudo bash configs/create_services.sh"
     exit 1
 fi
 
@@ -61,6 +68,7 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SCRIPTS_DIR="$REPO_DIR/scripts"
 
 CAMERA_SCRIPT="$SCRIPTS_DIR/camera_http_stream.py"
+LED_CONTROL_SCRIPT="$SCRIPTS_DIR/led_control_server.py"
 TELEGRAM_CONTROL_SCRIPT="$SCRIPTS_DIR/telegram_camera_control_bot.py"
 SEND_NETWORK_SCRIPT="$SCRIPTS_DIR/send_network_info_telegram.py"
 
@@ -83,9 +91,16 @@ echo "[INFO] Scripts: $SCRIPTS_DIR"
 echo "[INFO] Python: $PYTHON_BIN"
 echo ""
 echo "[INFO] Camera script: $CAMERA_SCRIPT"
+echo "[INFO] LED control script: $LED_CONTROL_SCRIPT"
 echo "[INFO] Telegram control script: $TELEGRAM_CONTROL_SCRIPT"
 echo "[INFO] Send network script: $SEND_NETWORK_SCRIPT"
 echo "[INFO] Bot info file: $BOT_INFO_FILE"
+echo ""
+echo "[INFO] Camera port: $CAMERA_PORT"
+echo "[INFO] LED port: $LED_PORT"
+echo "[INFO] LED GPIO: $LED_GPIO"
+echo "[INFO] LED count: $LED_COUNT"
+echo "[INFO] LED brightness: $LED_BRIGHTNESS"
 echo "-----------------------------------------"
 
 
@@ -101,6 +116,12 @@ fi
 if [ ! -f "$CAMERA_SCRIPT" ]; then
     echo "[ERROR] No existe el script de cámara:"
     echo "  $CAMERA_SCRIPT"
+    exit 1
+fi
+
+if [ ! -f "$LED_CONTROL_SCRIPT" ]; then
+    echo "[ERROR] No existe el script de control LED:"
+    echo "  $LED_CONTROL_SCRIPT"
     exit 1
 fi
 
@@ -133,10 +154,12 @@ if [ ! -f "$BOT_INFO_FILE" ]; then
 fi
 
 chmod +x "$CAMERA_SCRIPT"
+chmod +x "$LED_CONTROL_SCRIPT"
 chmod +x "$TELEGRAM_CONTROL_SCRIPT"
 chmod +x "$SEND_NETWORK_SCRIPT"
 
 chown "$TARGET_USER:$TARGET_USER" "$CAMERA_SCRIPT"
+chown "$TARGET_USER:$TARGET_USER" "$LED_CONTROL_SCRIPT"
 chown "$TARGET_USER:$TARGET_USER" "$TELEGRAM_CONTROL_SCRIPT"
 chown "$TARGET_USER:$TARGET_USER" "$SEND_NETWORK_SCRIPT"
 
@@ -231,7 +254,42 @@ EOF
 
 
 # ============================================================
-# SERVICE 2: TELEGRAM CAMERA CONTROL BOT
+# SERVICE 2: LED CONTROL SERVER
+# ============================================================
+#
+# Se ejecuta como root porque los anillos NeoPixel/WS281x
+# normalmente requieren acceso a hardware PWM/DMA/PCM/SPI.
+#
+# API local:
+#   http://127.0.0.1:8001/api/led/status
+#   http://127.0.0.1:8001/api/led/command?cmd=on
+#
+# ============================================================
+
+echo "[INFO] Creando servicio:"
+echo "  /etc/systemd/system/$LED_CONTROL_SERVICE"
+
+cat > "/etc/systemd/system/$LED_CONTROL_SERVICE" << EOF
+[Unit]
+Description=Raspberry Pi LED Ring Control Server
+After=multi-user.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=$SCRIPTS_DIR
+Environment=PYTHONUNBUFFERED=1
+ExecStart=$PYTHON_BIN $LED_CONTROL_SCRIPT --host 127.0.0.1 --port $LED_PORT --gpio $LED_GPIO --count $LED_COUNT --brightness $LED_BRIGHTNESS
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+
+# ============================================================
+# SERVICE 3: TELEGRAM CAMERA + LED CONTROL BOT
 # ============================================================
 
 echo "[INFO] Creando servicio:"
@@ -239,9 +297,9 @@ echo "  /etc/systemd/system/$TELEGRAM_CONTROL_SERVICE"
 
 cat > "/etc/systemd/system/$TELEGRAM_CONTROL_SERVICE" << EOF
 [Unit]
-Description=Telegram Camera Control Bot
-After=network-online.target $CAMERA_SERVICE
-Wants=network-online.target $CAMERA_SERVICE
+Description=Telegram Camera and LED Control Bot
+After=network-online.target $CAMERA_SERVICE $LED_CONTROL_SERVICE
+Wants=network-online.target $CAMERA_SERVICE $LED_CONTROL_SERVICE
 
 [Service]
 Type=simple
@@ -259,7 +317,7 @@ EOF
 
 
 # ============================================================
-# SERVICE 3: SEND NETWORK INFO ON BOOT
+# SERVICE 4: SEND NETWORK INFO ON BOOT
 # ============================================================
 
 echo "[INFO] Creando servicio:"
@@ -295,11 +353,15 @@ systemctl daemon-reload
 
 echo "[INFO] Habilitando servicios..."
 systemctl enable "$CAMERA_SERVICE"
+systemctl enable "$LED_CONTROL_SERVICE"
 systemctl enable "$TELEGRAM_CONTROL_SERVICE"
 systemctl enable "$TELEGRAM_SEND_BOOT_SERVICE"
 
 echo "[INFO] Reiniciando servicio de cámara..."
 systemctl restart "$CAMERA_SERVICE"
+
+echo "[INFO] Reiniciando servicio de control LED..."
+systemctl restart "$LED_CONTROL_SERVICE"
 
 echo "[INFO] Reiniciando servicio del bot de control..."
 systemctl restart "$TELEGRAM_CONTROL_SERVICE"
@@ -320,35 +382,53 @@ echo ""
 echo "Servicios activos:"
 echo ""
 echo "  $CAMERA_SERVICE"
+echo "  $LED_CONTROL_SERVICE"
 echo "  $TELEGRAM_CONTROL_SERVICE"
 echo "  $TELEGRAM_SEND_BOOT_SERVICE"
 echo ""
 echo "Ver estado:"
 echo ""
 echo "  sudo systemctl status $CAMERA_SERVICE"
+echo "  sudo systemctl status $LED_CONTROL_SERVICE"
 echo "  sudo systemctl status $TELEGRAM_CONTROL_SERVICE"
 echo "  sudo systemctl status $TELEGRAM_SEND_BOOT_SERVICE"
 echo ""
 echo "Ver logs en vivo:"
 echo ""
 echo "  journalctl -u $CAMERA_SERVICE -f"
+echo "  journalctl -u $LED_CONTROL_SERVICE -f"
 echo "  journalctl -u $TELEGRAM_CONTROL_SERVICE -f"
 echo "  journalctl -u $TELEGRAM_SEND_BOOT_SERVICE -f"
 echo ""
-echo "Probar link local:"
+echo "Probar cámara:"
 echo ""
 echo "  hostname -I"
 echo "  http://IP_DE_LA_RPI:$CAMERA_PORT"
 echo ""
+echo "Probar LED local:"
+echo ""
+echo "  curl \"http://127.0.0.1:$LED_PORT/api/led/status\""
+echo "  curl \"http://127.0.0.1:$LED_PORT/api/led/command?cmd=on\""
+echo "  curl \"http://127.0.0.1:$LED_PORT/api/led/command?cmd=rgb%20255%20120%200\""
+echo "  curl \"http://127.0.0.1:$LED_PORT/api/led/command?cmd=brightness%200.3\""
+echo "  curl \"http://127.0.0.1:$LED_PORT/api/led/command?cmd=off\""
+echo ""
 echo "Comandos Telegram:"
 echo ""
 echo "  /start"
+echo "  /camera"
+echo "  /camara"
 echo "  /help"
 echo "  /status"
 echo "  /config e 1000"
 echo "  /config g 2.0"
 echo "  /config f 5.0"
 echo "  /auto"
+echo "  /led on"
+echo "  /led off"
+echo "  /led rgb 255 120 0"
+echo "  /led brightness 0.3"
+echo "  /led status"
 echo ""
 echo "Servicio antiguo desactivado:"
 echo ""
