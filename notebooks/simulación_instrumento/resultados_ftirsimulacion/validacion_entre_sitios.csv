@@ -1,0 +1,7 @@
+setup,entrenamiento,prueba,balanced_accuracy,n_prueba,aislados_compartidos,nota
+ftir_original,UC,UAI,0.8,10,2,Aislados repetidos entre sitios
+ftir_original,UAI,UC,0.8,10,2,Aislados repetidos entre sitios
+rueda_filtros,UC,UAI,0.5,10,2,Aislados repetidos entre sitios
+rueda_filtros,UAI,UC,0.4,10,2,Aislados repetidos entre sitios
+red_difraccion,UC,UAI,0.2,10,2,Aislados repetidos entre sitios
+red_difraccion,UAI,UC,0.2,10,2,Aislados repetidos entre sitios

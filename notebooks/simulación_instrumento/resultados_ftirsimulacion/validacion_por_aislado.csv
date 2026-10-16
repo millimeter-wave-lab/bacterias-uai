@@ -1,0 +1,4 @@
+setup,balanced_accuracy_cv,std,folds
+ftir_original,,,0
+rueda_filtros,,,0
+red_difraccion,,,0
