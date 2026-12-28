@@ -1,0 +1,36 @@
+<h1>22-12-2026: lavados de pollo</h1>
+<p><i>Comparación de tres lavados de pollo (plumas, eviscerada y fría), con y sin filtrar.</i></p>
+
+<h2>Datos resumidos</h2>
+<p>Son 20 espectros en MirrIR: tres lavados, cada uno con y sin filtrar, con tres mediciones del mismo depósito, más dos blancos de agua peptonada (BPW). La muestra filtrada es la misma muestra pasada por una membrana que debería haberla dejado sin partículas. Es una medición preliminar y no hay recuento de <i>Salmonella</i>.</p>
+<p>La primera medición de eviscerada sin filtrar quedó fuera: su espectro es casi idéntico al del vidrio.</p>
+<p>Las tres muestras, sin filtrar y filtradas:</p>
+<img src="../analisis_2212/figuras/documento/A_espectros.png" alt="Espectros normalizados de plumas, eviscerada y fría, sin filtrar y filtradas">
+
+<h2>Clusters</h2>
+<p>El procesamiento sigue el estándar: segunda derivada de Savitzky-Golay y normalización SNV, entre 1900 y 900 cm⁻¹. La separación es la menor distancia entre dos nubes dividida por la mayor distancia dentro de cualquiera de las dos: sobre 1, las nubes están separadas.</p>
+<p>Todas las muestras, sin y con corrección del blanco BPW:</p>
+<img src="../analisis_2212/figuras/documento/B_todas.png" alt="PCA de todas las condiciones, sin y con corrección del blanco">
+<p>Filtrada vs sin filtrar:</p>
+<img src="../analisis_2212/figuras/documento/C_filtrada_contra_sin_filtrar.png" alt="PCA de cada muestra, filtrada contra sin filtrar">
+<p>Qué cambia al filtrar:</p>
+<img src="../analisis_2212/figuras/documento/D_que_cambia.png" alt="Diferencia de absorbancia entre filtrada y sin filtrar">
+<p>Plumas vs eviscerada vs fría, sin corrección del blanco:</p>
+<img src="../analisis_2212/figuras/documento/E_tres_muestras.png" alt="PCA de las tres muestras, sin filtrar y filtradas">
+<p>Altura de las bandas:</p>
+<img src="../analisis_2212/figuras/documento/F_bandas.png" alt="Altura de las bandas de 1640, 1402 y 1080 en cada muestra">
+
+<h2>Conclusiones</h2>
+<ol>
+<li>Plumas es la muestra distinta. Sin filtrar tiene más absorbancia en 1640 cm⁻¹ y menos en 1402 y 1080 cm⁻¹. Al filtrarla se acerca a las otras dos, aunque sigue separada, y sus tres mediciones pasan a ser casi iguales. Podría deberse a las partículas retiradas.</li>
+<li>Eviscerada y fría se parecen. Sin filtrar difieren en un 5 % o menos en las bandas principales y se separan por poco (1,23); filtradas no se separan (0,24).</li>
+<li>Filtrada y sin filtrar se separan en fría (1,79), apenas en plumas (1,13) y no en eviscerada (0,55). En fría filtrada es menor la zona de 1200 a 900 cm⁻¹.</li>
+<li>Resulta mejor trabajar sin la corrección del blanco: el BPW absorbe más que las muestras entre 1700 y 1500 cm⁻¹, y la resta deja valores negativos.</li>
+</ol>
+
+<h2>Limitaciones</h2>
+<ol>
+<li>Hay un solo depósito por muestra. Si queremos confirmar que las diferencias son de la muestra y del filtrado, habría que medir varios depósitos de cada una y alternar el orden.</li>
+<li>¿Qué tamaño de poro tenía la membrana? De eso depende si también retuvo bacterias y si la filtrada puede servir de control sin ellas.</li>
+<li>¿El líquido de lavado era BPW? De eso depende qué blanco usar.</li>
+</ol>

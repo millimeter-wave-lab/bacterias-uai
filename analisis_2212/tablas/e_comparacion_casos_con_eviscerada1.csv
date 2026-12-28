@@ -1,0 +1,16 @@
+﻿caso,A,B,n,SNV 1800-900: entre (mediana),SNV 1800-900: entre (mín),SNV 1800-900: dentro (máx),SNV 1800-900: razón mín/máx,SNV 1800-900: supera la repetibilidad,cadena D 1900-900: entre (mediana),cadena D 1900-900: entre (mín),cadena D 1900-900: dentro (máx),cadena D 1900-900: razón mín/máx,cadena D 1900-900: supera la repetibilidad
+Filtrado contra sin filtrar,PLUMAS,PLUMAS FILTRADO,3 y 3,0.298,0.204,0.488,0.417,no,0.68,0.469,0.416,1.127,sí
+Filtrado contra sin filtrar,EVISCERADA,EVISCERADA FILTRADO,3 y 3,0.278,0.07,1.199,0.059,no,0.284,0.158,1.312,0.12,no
+Filtrado contra sin filtrar,FRIA,FRIA FILTRADO,3 y 3,0.374,0.292,0.181,1.613,sí,0.348,0.28,0.156,1.79,sí
+"Entre muestras, sin filtrar",PLUMAS,EVISCERADA,3 y 3,0.424,0.317,1.199,0.264,no,0.729,0.575,1.312,0.438,no
+"Entre muestras, sin filtrar",PLUMAS,FRIA,3 y 3,0.361,0.316,0.488,0.647,no,0.739,0.565,0.416,1.359,sí
+"Entre muestras, sin filtrar",EVISCERADA,FRIA,3 y 3,0.131,0.06,1.199,0.05,no,0.173,0.152,1.312,0.116,no
+"Entre muestras, filtradas",PLUMAS FILTRADO,EVISCERADA FILTRADO,3 y 3,0.289,0.232,0.332,0.698,no,0.315,0.304,0.289,1.053,sí
+"Entre muestras, filtradas",PLUMAS FILTRADO,FRIA FILTRADO,3 y 3,0.418,0.351,0.181,1.942,sí,0.285,0.255,0.156,1.63,sí
+"Entre muestras, filtradas",EVISCERADA FILTRADO,FRIA FILTRADO,3 y 3,0.16,0.021,0.332,0.063,no,0.21,0.068,0.289,0.237,no
+Contra el blanco BPW,PLUMAS,BLANCO BPW,3 y 2,0.641,0.251,0.488,0.513,no,0.741,0.644,0.416,1.55,sí
+Contra el blanco BPW,PLUMAS FILTRADO,BLANCO BPW,3 y 2,0.665,0.613,0.097,6.305,sí,0.989,0.983,0.064,15.352,sí
+Contra el blanco BPW,EVISCERADA,BLANCO BPW,3 y 2,0.569,0.505,1.199,0.421,no,0.788,0.76,1.312,0.579,no
+Contra el blanco BPW,EVISCERADA FILTRADO,BLANCO BPW,3 y 2,0.424,0.327,0.332,0.985,no,0.829,0.788,0.289,2.729,sí
+Contra el blanco BPW,FRIA,BLANCO BPW,3 y 2,0.615,0.55,0.089,6.193,sí,0.798,0.797,0.101,7.855,sí
+Contra el blanco BPW,FRIA FILTRADO,BLANCO BPW,3 y 2,0.352,0.335,0.181,1.85,sí,0.86,0.842,0.156,5.383,sí

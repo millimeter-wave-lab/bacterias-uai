@@ -1,0 +1,295 @@
+FTIR · análisis de espectros   v0.10.3
+
+Aplicación de escritorio para los espectros ATR-FTIR del proyecto de Salmonella (UAI).
+Sigue el patrón de GRADIAN: una ventana con pestañas, tema propio y, más adelante, un
+runtime de Python incluido para que se abra sin instalar nada.
+
+CÓMO SE ABRE
+
+Doble clic en INICIAR.bat. No hace falta instalar Python ni nada más: la carpeta runtime\
+trae su propio intérprete, igual que GRADIAN. Si runtime\ no está (copia de desarrollo), el
+lanzador usa el .venv del proyecto, que está en la carpeta de arriba.
+
+Para revisar que todo arranca sin abrir la ventana:
+  ..\.venv\Scripts\python -B -m FTIR_Centro.app --comprobar
+
+QUÉ HAY
+
+DATOS (funciona)
+  Lista las planillas .xlsx de la carpeta de datos y, al elegir una, muestra sus hojas.
+  Cada hoja es un espectro. Se pueden seleccionar varias y verlas superpuestas, con el eje
+  de mayor a menor número de onda. Con una sola seleccionada aparece su ficha del
+  inventario del proyecto: tipo, concentración, portaobjetos, medio, réplica y calidad.
+  Avisa cuando una planilla usa otro eje, como Prueba 1.xlsx con sus 7469 puntos, y cuenta
+  las hojas sin datos.
+
+CLUSTERS (funciona)
+  PCA, t-SNE o UMAP de todo lo que se haya abierto, agrupado por la variable que elijas del
+  inventario: tipo, portaobjetos, medio, concentración, fecha, réplica.
+
+  Los ajustes están repartidos en cinco pestañas: Cadena, Puntos, Método, Vista y Atípicos.
+
+  Cadena. Los bloques se ven en una lista y se mueven, se agregan y se quitan: vapor,
+  Savitzky-Golay, recorte, línea base y normalización, en el orden que quieras. Vienen cinco
+  preajustes (A, C, D, F y crudo); al tocar algo, el selector pasa a «a mano». Avisa cuando el
+  orden no cuadra: el vapor después del recorte, o normalizar antes de derivar. El botón ⦸ apaga
+  un bloque sin borrarlo, «Orden recomendado» los pone en el orden de los preajustes y «Vaciar»
+  deja solo el recorte.
+
+  Puntos. Qué entra al gráfico. Agrupar por una variable del inventario y, si quieres, combinarla
+  con otra. Umbral de absorbancia mínima y máxima sobre A máx 1800-900, con un histograma en el
+  que se puede hacer clic para poner el corte, y la casilla para no aplicárselo a los blancos.
+  Debajo, una casilla por cada valor de cada campo del inventario (tipo, portaobjetos, medio,
+  concentración, archivo, fecha, réplica) con cuántos espectros tiene, y los botones «todos» y
+  «ninguno». Lo que se apaga ahí queda fuera del cálculo, y el gráfico dice qué se dejó fuera.
+  Al final va siempre «Espectro», con una casilla por hoja, para apagarlos uno a uno; cuando son
+  más de doce nace plegado y se abre con un clic en el título. Solo aparecen los campos que
+  distinguen algo: si la planilla no está en el inventario, todos sus espectros valen «(sin dato)»
+  y el único filtro posible es el de espectro, que es justo lo que pasa con uc christus_1512. La
+  sección lo dice con todas sus letras y recuerda que con Archivo → «Cargar metadatos (CSV)…» se
+  les pueden poner campos propios.
+
+  Método. PCA, t-SNE o UMAP, en 2D o 3D, con su semilla. Autoescalar las columnas, cuántas
+  componentes entran al t-SNE o al UMAP, y los parámetros de cada uno: perplejidad, iteraciones,
+  tasa de aprendizaje, exageración e inicio para t-SNE; vecinos, distancia mínima, métrica y
+  épocas para UMAP. Los que dicen «auto» usan la regla del dashboard según cuántos espectros hay,
+  y la nota de abajo dice qué valor saldría.
+
+  Vista. Qué ejes del PCA van en X, en Y y en Z (PC1 a PC10, en el orden que quieras), la forma de
+  los puntos según otra variable, su tamaño, su opacidad y las elipses: ponerlas o quitarlas,
+  cubrir el 68 %, el 95 % o todos los puntos, y cuánto relleno llevan.
+
+  Atípicos. T² de Hotelling y Q con los límites de siempre (Tracy y Jackson-Mudholkar), y LOF.
+  Se marcan con un anillo hueco y siguen dentro del cálculo, salvo que marques «dejarlos fuera
+  y recalcular». La app recuerda ahí mismo que excluir después de ver el resultado invalida la
+  comparación. También hay umbral de absorbancia mínima y máxima sobre A máx 1800-900.
+
+  El gráfico se maneja. Sobre él hay una barra con el cursor (Mover, Zoom, Lazo, Caja), los
+  botones de acercar, alejar, ajustar a los puntos y volver al inicio, la casilla «Nombres» para
+  rotular cada punto con su hoja, y ⤓ para guardar la figura en SVG. La rueda acerca donde esté el
+  cursor, doble clic vuelve al inicio y al pasar por encima de un punto sale su hoja y su grupo.
+  Un clic en una entrada de la leyenda esconde ese grupo y otro lo devuelve. Con «Lazo» o «Caja»
+  se eligen puntos sobre el gráfico y se pueden apartar («Excluir selección»), quedarse solo con
+  ellos o devolverlos; mientras el gráfico no se haya rehecho avisa de que es el del cálculo
+  anterior y ofrece el botón de recalcular. En 3D el arrastre gira la nube. La división entre el
+  gráfico y la tabla se arrastra para darle más alto a uno o al otro.
+
+  Seis pestañas de salida. Clusters es el gráfico. Espectros dibuja lo que entró al cálculo, todos
+  o la media de cada grupo. «PCA: varianza y cargas» tiene el gráfico de varianza explicada y
+  acumulada y las cargas de la componente que elijas (cuando arriba hay un t-SNE o un UMAP, avisa
+  de que ese PCA es de los mismos espectros, no de lo que se ve). Atípicos tiene el resumen, el
+  gráfico de T² contra Q con sus límites y la tabla con cada cifra y por qué quedó marcado.
+  Diagnóstico ordena las variables del inventario por cuánto agrupan de verdad, calculado sobre
+  las componentes, no sobre lo que se ve. Tabla es una fila por espectro, con sus metadatos y sus
+  coordenadas, y se exporta a CSV.
+
+  Qué significa lo que se ve. Debajo del gráfico va siempre la separación entre grupos con su
+  control, que es lo que separan dos mitades del mismo grupo. Si el control es mayor, la nube
+  bonita del gráfico no significa nada, y la tabla lo dice con todas sus letras. Y avisa cuando
+  la selección mezcla portaobjetos o medios.
+
+  El preprocesamiento no está reimplementado: usa ftir_chain.py y ftir_vapor.py, copias literales
+  de los que emplean los análisis y réplicas del core.js del dashboard.
+
+SESIONES
+
+El menú Archivo guarda y abre sesiones, con Ctrl+S y Ctrl+O. El archivo es el MISMO formato que
+usa el dashboard del navegador ({kind: ftir-session, v: 1}), así que una sesión guardada aquí se
+abre allá y al revés. Comprobado de verdad: se cargó en el dashboard publicado y aparecieron los
+16 espectros con sus metadatos, el método y la semilla.
+
+Lleva dentro los espectros, no rutas: la sesión se abre aunque las planillas no estén, y conserva
+las fichas aunque falte el inventario. También abre los ftir_ajustes_*.json del repositorio, de
+los que toma la cadena de preprocesamiento.
+
+Aparte están «Guardar ajustes…» y «Cargar ajustes…», que llevan solo la configuración, sin
+espectros, y «Cargar metadatos (CSV)…», que añade columnas propias a cada espectro desde un CSV
+con las columnas archivo y hoja; las nuevas aparecen después para agrupar, filtrar y en la tabla.
+
+Al cerrar, la aplicación anota qué planillas estaban abiertas y cómo estaban los ajustes, y las
+vuelve a abrir la próxima vez. Son unos pocos kilobytes, porque guarda los nombres y no los
+espectros: las planillas se leen otra vez de su carpeta. Se apaga en Archivo → «Recuperar lo
+abierto al volver a entrar». Es lo que el dashboard hace con IndexedDB.
+
+ANÁLISIS (funciona)
+  Responde lo que el dashboard no puede: si una comparación se sostiene. Eliges dos clases, el
+  portaobjetos, el medio y la fecha, y la cadena se fija ANTES de calcular.
+
+  Lo primero que hace es contar preparaciones y decir cuántas formas distintas hay de repartir
+  las clases entre ellas. De ahí sale el p más bajo que ese diseño permite alcanzar. Si ese
+  mínimo pasa de 0,05, el escenario no es evaluable y la app NO informa ningún p: con un blanco
+  contra cinco preparaciones, el mejor p posible es 0,17, así que ni con una separación perfecta
+  saldría significativo. Decirlo es el resultado, y no se arregla midiendo más réplicas del
+  mismo tubo.
+
+  Si es evaluable: silueta observada y p permutando las etiquetas ENTRE PREPARACIONES, nunca
+  entre espectros. El p es exacto cuando las asignaciones posibles son pocas (enumera todas) y
+  por muestreo cuando son muchas; el informe dice cuál de los dos es. Añade la exactitud
+  balanceada dejando fuera una preparación entera, y avisa cuando queda muy por debajo del azar,
+  que es la señal de que manda la preparación y no la especie.
+
+  Las reglas están en la interfaz, no en una nota al pie: hay que elegir un portaobjetos y un
+  medio, y no existe la opción de mezclarlos. Las cifras se exportan a CSV.
+
+  Las seis funciones de cálculo son copia literal de esc_motor.py del repositorio, y
+  prueba_estadistica.py comprueba contra esc2_resumen.csv que la app da la misma silueta y el
+  mismo p mínimo que las tablas publicadas.
+
+TRES DIMENSIONES
+
+En la pestaña Puntos, «Dimensiones: 3D» calcula la proyección con tres componentes y dibuja una
+caja que se gira arrastrando el ratón; la rueda acerca y el doble clic vuelve a la vista inicial.
+Las aristas del fondo van discontinuas y los puntos lejanos, más pequeños: sin eso la caja se lee
+como un hexágono plano. Cada eje lleva su nombre y su rango.
+
+En 3D no se dibujan las elipses. Una silueta de elipsoide se lee como separación entre grupos, y
+aquí la separación la dice la tabla, con su control de mitades al lado. Esa separación se mide
+sobre las componentes que se están viendo, así que en 3D no da el mismo número que en 2D: con
+2511 por tipo, 7,00 / 7,35 / 0,02 en dos componentes y 6,57 / 6,93 / 0,04 en tres. La lectura no
+cambia, porque el control se mueve con ella.
+
+Con menos de cuatro espectros no hay tres ejes que calcular y la aplicación lo dice, en vez de
+inventar una tercera columna de ceros que parecería un eje real.
+
+El 2D/3D viaja en las sesiones en la clave «dims», que es la que usa el dashboard: una sesión
+guardada en 3D abre el dashboard en 3D.
+
+GUÍA (funciona)
+  Qué hay en cada planilla y si lo abierto cuadra con eso. A la izquierda, tres secciones fijas
+  (cómo leer los nombres, reglas de comparación, qué significa la concentración) y una línea por
+  planilla: ● abierta, ○ en la carpeta, · solo en el inventario. A la derecha, la ficha: fecha,
+  espectros, acumulaciones, la descripción en palabras, los avisos del inventario y una tabla por
+  tipo, medio y portaobjetos con sus concentraciones y réplicas.
+
+  Las cifras no están escritas en ningún texto: se cuentan del inventario cada vez que se abre la
+  pestaña, así que una ficha no puede desmentir al inventario cuando entre una planilla nueva. Los
+  textos en palabras sí son fijos y están en FTIR_Guia/textos.py; vienen de la pestaña equivalente
+  del dashboard y de CLAUDE.md.
+
+  La planilla del 22-12 (2212, lavados de carcasa) viene de un inventario aparte,
+  inventario_espectros_2212.csv, que la aplicación suma al principal. Trae dos campos propios para
+  agrupar y filtrar: «muestra» (con plumas, eviscerada, fría) y «filtrado».
+
+  Las 8 planillas de la carpeta que no están en el inventario (1512, 1612, uc christus_1512, las
+  tres de septiembre y las dos de prueba) aparecen igual, dichas como lo que son: sin inventario,
+  los metadatos saldrían del nombre de cada hoja.
+
+  La sección de la concentración deja a la vista lo que está sin resolver: para el enjuague
+  inoculado del 27-11 hay tres lecturas distintas (inóculo añadido en el inventario, recuento total
+  según el 03-12, concentración lograda según el 21-12) y la guía no elige ninguna.
+
+ATÍPICOS DENTRO DE CADA GRUPO
+
+En la pestaña Atípicos, debajo de T², Q y LOF: «distancia a la mediana del grupo» y «correlación
+con el espectro mediano». Comparan cada espectro con las réplicas de su propia condición, no con
+toda la nube. T², Q y LOF miran la nube entera y, cuando hay varias clases, marcan de más: lo que
+detectan es que hay más de una población, no que un espectro esté mal.
+
+El grupo es, por defecto, la preparación: (fecha, clase, concentración, portaobjetos, medio), que
+es la unidad del proyecto. La otra opción, «el campo de agrupar», usa lo que haya en el gráfico y
+puede juntar preparaciones distintas; entonces la mediana ya no es la del tubo.
+
+Umbral por defecto z > 3,5 y mínimo 5 réplicas por grupo. Con menos de ese mínimo el grupo se salta
+entero y la aplicación lo dice: con tres o cuatro valores la mediana y el MAD no dicen nada. Las
+dos columnas nuevas de la tabla, «z dist.» y «z corr.», traen la cifra de cada espectro.
+
+El cálculo es el mismo que el del dashboard, comprobado contra core.js: se le pasan los mismos
+espectros y grupos a su evaluateOutliers y se comparan los z uno a uno (mayor diferencia 1,4e-07).
+
+LO QUE FALTA PARA IGUALAR AL DASHBOARD
+  Del dashboard quedan fuera, a propósito, las elipses en 3D. Tampoco se arrastra una planilla
+  sobre la ventana para abrirla: Tkinter no lo trae y se abren desde la lista de la carpeta. La
+  figura se guarda en SVG, no en PNG, que es lo que ofrece Plotly.
+
+CÓMO SE ARMA EL PAQUETE
+
+  ..\.venv\Scripts\python -B empaquetar.py [--con-umap] [--datos] [--zip]
+
+Copia el núcleo de un Python embeddable de Windows (30 MB con tkinter y tcl; lo toma del
+runtime de GRADIAN, o de la carpeta que se le pase con --base), instala encima numpy, scipy,
+openpyxl, scikit-learn y, con --con-umap, umap-learn; poda pruebas y fuentes, y al final arranca la aplicación con ese
+intérprete, aislada del .venv: si no arranca, avisa y no entrega nada.
+
+Tamaños medidos con UMAP: 30 MB el intérprete, 295 MB con las dependencias ya podadas, 337 MB con
+las 18 planillas que había entonces y el inventario dentro, y 144 MB el ZIP. Sin UMAP son 213 MB y 102 MB de ZIP.
+GRADIAN, para comparar, ocupa 525 MB.
+
+UMAP va incluido (--con-umap, que es como se armó este paquete): son unos 125 MB más por numba y
+llvmlite. La primera vez que se usa en un computador, numba compila su código y tarda unos dos
+minutos y medio; la aplicación lo avisa antes de hacer esperar. Eso queda guardado en
+%LOCALAPPDATA%\FTIR\App\numba y a partir de ahí cada UMAP toma unos segundos. Medido: 116 s la
+primera vez, 8 s en una ejecución nueva posterior.
+
+Ojo: este UMAP es umap-learn y el del dashboard es umap-js. Con los mismos datos dan disposiciones
+distintas, y la aplicación lo dice junto al gráfico. No los compares.
+
+Para armar una copia más liviana, sin UMAP, basta con no pasar --con-umap: la aplicación avisa en
+castellano si alguien lo elige y no está.
+
+Con --datos copia las planillas Y el inventario a datos\. Sin el inventario el paquete pierde
+las fichas y el «agrupar por», así que esa copia no es opcional en la práctica.
+
+DÓNDE BUSCA LOS DATOS
+
+En este orden: la variable de entorno FTIR_DATOS, la carpeta datos\ junto a la aplicación,
+o ftir_jasco\data del proyecto. Para el paquete que se entrega, las planillas van en datos\.
+El botón «Otra carpeta…» sirve para abrir cualquier otra sin tocar nada.
+
+Las planillas se abren en modo solo lectura. La aplicación nunca escribe en un .xlsx, y
+empaquetar.py las copia sin tocar las originales.
+
+TEMA
+
+El ícono de la esquina superior derecha alterna entre claro y oscuro, y la elección se
+guarda en %LOCALAPPDATA%\FTIR\App.
+Los gráficos se dibujan sobre el color de superficie del tema: en el oscuro el área del gráfico es
+oscura, el relleno de las elipses queda apenas insinuado y las leyendas llevan su propio fondo para
+que se lean por encima de los puntos. prueba_paneles comprueba los siete lienzos en los dos temas.
+
+
+PRUEBAS
+
+  ..\.venv\Scripts\python -B pruebas\prueba_humo.py [planilla.xlsx]
+  ..\.venv\Scripts\python -B pruebas\prueba_motor.py
+  ..\.venv\Scripts\python -B pruebas\prueba_clusters.py
+  ..\.venv\Scripts\python -B pruebas\prueba_vista.py
+  ..\.venv\Scripts\python -B pruebas\prueba_paneles.py
+  ..\.venv\Scripts\python -B pruebas\prueba_paridad.py
+  ..\.venv\Scripts\python -B pruebas\prueba_estadistica.py
+  ..\.venv\Scripts\python -B pruebas\prueba_analisis.py
+  ..\.venv\Scripts\python -B pruebas\prueba_sesion.py
+  ..\.venv\Scripts\python -B pruebas\prueba_guia.py
+
+La primera abre una planilla, dibuja tres espectros y comprueba el eje, las curvas, los
+rótulos y la ficha. La segunda revisa el motor: que la copia de ftir_chain.py siga igual a
+la del repositorio, que SNV centre y escale, que el PCA reconstruya los datos y que la
+separación y las elipses se comporten. La tercera calcula una pestaña Clusters entera y
+cuenta puntos, elipses y filas de la tabla. La cuarta es la que importa: ejecuta el core.js del
+dashboard en Node sobre los mismos espectros y comprueba que coinciden el preprocesamiento (con
+y sin vapor), la varianza del PCA, T², Q, sus límites y el LOF. Necesita Node y el repositorio
+microorganismos-uai con sus node_modules; si no están, lo dice y no falla. La quinta compara la
+estadística con esc2_resumen.csv en tres escenarios, y la sexta corre la pestaña Análisis entera:
+que reproduzca la cifra publicada cuando el escenario es evaluable y que se niegue a dar un p
+cuando no lo es. La séptima guarda y abre una sesión: comprueba que los espectros vuelven idénticos
+bit a bit, que la configuración de las pestañas vuelve como estaba, que el archivo tiene la forma
+que espera el dashboard y que un archivo ajeno se rechaza. La octava compara cada ficha de la guía
+con el inventario leído aparte: cabecera, suma de la tabla y marca del índice al abrir una planilla.
+La de paridad incluye ahora el criterio por grupo, pidiéndoselo al propio core.js.
+
+Las dos nuevas cubren lo que se maneja con el ratón. prueba_vista comprueba que las elipses son
+elipses de verdad (el radio de Mahalanobis es el mismo en los 72 vértices) y que cubren el 68 %,
+el 95 % y todo; que acercar, alejar, mover y volver al inicio dejan la vista exactamente como
+estaba; que el lazo y la caja atrapan los puntos que rodean; que apartar la selección rehace el
+cálculo y devolverla lo repone; que la leyenda esconde un grupo; que los nombres y el rótulo al
+pasar el cursor dicen la hoja; que la forma, el tamaño y la opacidad cambian el dibujo; que los
+ejes del PCA se eligen; y que el SVG sale con un punto por espectro. prueba_paneles abre dos
+planillas y recorre los filtros por categoría, las seis pestañas de salida, la exportación a CSV,
+los metadatos por CSV, guardar y restaurar ajustes, y que al volver a entrar aparezcan las mismas
+planillas con los ajustes de antes.
+
+Ninguna mira la pantalla, así que pueden correr sin que haya nadie delante. Las de humo y
+clusters abren la ventana con transparencia total, porque una ventana retirada deja los
+lienzos en 1x1 y no dibujarían nada.
+
+Lo que las pruebas no ven es si un gráfico quedó ilegible. Para eso hay que abrir la
+aplicación y mirarla.

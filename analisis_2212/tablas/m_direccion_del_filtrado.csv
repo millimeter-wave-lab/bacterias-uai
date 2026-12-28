@@ -1,0 +1,25 @@
+﻿caso,A,B,coseno,distancia_centroides
+sin corrección,PLUMAS,EVISCERADA,0.335,
+sin corrección,PLUMAS,FRIA,0.114,
+sin corrección,EVISCERADA,FRIA,0.765,
+sin corrección,PLUMAS,EVISCERADA,,14.751
+sin corrección,PLUMAS,FRIA,,15.36
+sin corrección,EVISCERADA,FRIA,,3.435
+sin corrección,PLUMAS FILTRADO,EVISCERADA FILTRADO,,8.196
+sin corrección,PLUMAS FILTRADO,FRIA FILTRADO,,6.108
+sin corrección,EVISCERADA FILTRADO,FRIA FILTRADO,,4.619
+sin corrección,PLUMAS,PLUMAS FILTRADO,,14.409
+sin corrección,EVISCERADA,EVISCERADA FILTRADO,,4.472
+sin corrección,FRIA,FRIA FILTRADO,,8.142
+con corrección,PLUMAS,EVISCERADA,0.32,
+con corrección,PLUMAS,FRIA,0.082,
+con corrección,EVISCERADA,FRIA,0.758,
+con corrección,PLUMAS,EVISCERADA,,16.801
+con corrección,PLUMAS,FRIA,,17.084
+con corrección,EVISCERADA,FRIA,,3.81
+con corrección,PLUMAS FILTRADO,EVISCERADA FILTRADO,,7.329
+con corrección,PLUMAS FILTRADO,FRIA FILTRADO,,5.991
+con corrección,EVISCERADA FILTRADO,FRIA FILTRADO,,4.968
+con corrección,PLUMAS,PLUMAS FILTRADO,,13.538
+con corrección,EVISCERADA,EVISCERADA FILTRADO,,5.074
+con corrección,FRIA,FRIA FILTRADO,,8.945

@@ -1,0 +1,13 @@
+﻿comparacion,espectros,A,B,separacion,dist_centroides,pct_cadenas
+sin filtrar,sin EVISCERADA 1,Plumas,Eviscerada,1.382,14.751,53.968
+sin filtrar,sin EVISCERADA 1,Plumas,Fría,1.359,15.36,57.143
+sin filtrar,sin EVISCERADA 1,Eviscerada,Fría,1.227,3.435,42.857
+sin filtrar,con EVISCERADA 1,Plumas,Eviscerada,0.438,15.622,
+sin filtrar,con EVISCERADA 1,Plumas,Fría,1.359,15.36,
+sin filtrar,con EVISCERADA 1,Eviscerada,Fría,0.116,11.385,
+filtradas,sin EVISCERADA 1,Plumas,Eviscerada,1.053,8.196,61.905
+filtradas,sin EVISCERADA 1,Plumas,Fría,1.63,6.108,90.476
+filtradas,sin EVISCERADA 1,Eviscerada,Fría,0.237,4.619,0.0
+filtradas,con EVISCERADA 1,Plumas,Eviscerada,1.053,8.196,
+filtradas,con EVISCERADA 1,Plumas,Fría,1.63,6.108,
+filtradas,con EVISCERADA 1,Eviscerada,Fría,0.237,4.619,

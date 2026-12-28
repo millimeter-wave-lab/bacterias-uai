@@ -1,0 +1,5 @@
+﻿comparacion,espectros,n,PC1,PC2,vecino_misma_muestra,silueta,ARI_ward_3,ward
+sin filtrar,sin EVISCERADA 1,8,85.662,7.815,8/8,0.431,0.36,Plumas 2 3 2 | Eviscerada 1 1 | Fría 1 1 1
+sin filtrar,con EVISCERADA 1,9,61.523,33.18,8/9,0.282,0.484,Plumas 2 2 2 | Eviscerada 3 1 1 | Fría 1 1 1
+filtradas,sin EVISCERADA 1,9,73.283,24.129,9/9,0.402,0.484,Plumas 1 1 1 | Eviscerada 2 2 3 | Fría 2 2 2
+filtradas,con EVISCERADA 1,9,73.283,24.129,9/9,0.402,0.484,Plumas 1 1 1 | Eviscerada 2 2 3 | Fría 2 2 2

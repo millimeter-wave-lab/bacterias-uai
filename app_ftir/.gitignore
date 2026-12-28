@@ -1,0 +1,6 @@
+# El paquete entregable: se arma con empaquetar.py y pesa cientos de megas.
+runtime/
+datos/
+pruebas/.trabajo/
+__pycache__/
+*.pyc
