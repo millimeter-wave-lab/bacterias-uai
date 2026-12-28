@@ -1,0 +1,31 @@
+﻿comparacion,A,B,banda,mediana_A,mediana_B,cambio_pct,no_se_tocan
+sin filtrar,Plumas,Eviscerada,3300,0.203,0.142,-30.369,True
+sin filtrar,Plumas,Eviscerada,1640,0.277,0.241,-12.813,True
+sin filtrar,Plumas,Eviscerada,1581,0.237,0.254,7.096,True
+sin filtrar,Plumas,Eviscerada,1402,0.166,0.201,21.152,True
+sin filtrar,Plumas,Eviscerada,1080,0.235,0.283,20.327,True
+sin filtrar,Plumas,Fría,3300,0.203,0.139,-31.467,True
+sin filtrar,Plumas,Fría,1640,0.277,0.242,-12.327,True
+sin filtrar,Plumas,Fría,1581,0.237,0.267,12.432,True
+sin filtrar,Plumas,Fría,1402,0.166,0.21,26.202,True
+sin filtrar,Plumas,Fría,1080,0.235,0.297,26.327,True
+sin filtrar,Eviscerada,Fría,3300,0.142,0.139,-1.578,False
+sin filtrar,Eviscerada,Fría,1640,0.241,0.242,0.557,False
+sin filtrar,Eviscerada,Fría,1581,0.254,0.267,4.982,True
+sin filtrar,Eviscerada,Fría,1402,0.201,0.21,4.168,True
+sin filtrar,Eviscerada,Fría,1080,0.283,0.297,4.986,True
+filtradas,Plumas,Eviscerada,3300,0.146,0.146,-0.266,False
+filtradas,Plumas,Eviscerada,1640,0.234,0.237,1.318,False
+filtradas,Plumas,Eviscerada,1581,0.283,0.261,-7.55,True
+filtradas,Plumas,Eviscerada,1402,0.199,0.203,2.444,False
+filtradas,Plumas,Eviscerada,1080,0.249,0.248,-0.209,False
+filtradas,Plumas,Fría,3300,0.146,0.14,-4.394,False
+filtradas,Plumas,Fría,1640,0.234,0.228,-2.712,False
+filtradas,Plumas,Fría,1581,0.283,0.259,-8.538,False
+filtradas,Plumas,Fría,1402,0.199,0.201,1.372,False
+filtradas,Plumas,Fría,1080,0.249,0.218,-12.464,True
+filtradas,Eviscerada,Fría,3300,0.146,0.14,-4.139,True
+filtradas,Eviscerada,Fría,1640,0.237,0.228,-3.978,True
+filtradas,Eviscerada,Fría,1581,0.261,0.259,-1.068,False
+filtradas,Eviscerada,Fría,1402,0.203,0.201,-1.047,False
+filtradas,Eviscerada,Fría,1080,0.248,0.218,-12.281,True

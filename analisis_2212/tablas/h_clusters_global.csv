@@ -1,0 +1,5 @@
+﻿caso,espectros,nubes,n,PC1,PC2,silueta_media,vecino_misma_condicion,esperado_azar_pct,vecino_misma_muestra,ARI_ward
+sin corrección,sin EVISCERADA 1,7,19,56.056,27.895,0.424,18/19,9.942,18/19,0.453
+sin corrección,con EVISCERADA 1,7,20,46.395,25.796,0.321,18/20,10.0,18/20,0.465
+con corrección,sin EVISCERADA 1,6,17,63.057,22.006,0.334,16/17,11.765,16/17,0.402
+con corrección,con EVISCERADA 1,6,18,56.317,23.202,0.231,16/18,11.765,16/18,0.428
